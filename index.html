@@ -1,0 +1,1107 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LookUp · Weather</title>
+  <meta name="description" content="Check the sky’s credit score before you step out. A quick, premium weather lookup." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0b0f;
+      --bg-elev: #141419;
+      --bg-card: #17171d;
+      --bg-card-2: #1d1d25;
+      --line: #2a2a33;
+      --line-soft: #23232b;
+      --text: #f5f1e8;
+      --muted: #9a978f;
+      --muted-2: #6f6d68;
+      --gold: #d6b36a;
+      --gold-2: #f0d79a;
+      --purple: #7b6aa8;
+      --purple-2: #a892d6;
+      --danger: #e07a7a;
+      --radius: 18px;
+      --transition: 220ms cubic-bezier(.2,.8,.2,1);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', system-ui, -apple-system, Segoe UI, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+    /* subtle ambient background */
+    body::before {
+      content: "";
+      position: fixed;
+      top: -120px;
+      right: -80px;
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle at center, rgba(123,106,168,0.22), rgba(123,106,168,0.0) 70%);
+      filter: blur(10px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      bottom: -100px;
+      left: -60px;
+      width: 360px;
+      height: 360px;
+      background: radial-gradient(circle at center, rgba(214,179,106,0.16), rgba(214,179,106,0.0) 72%);
+      filter: blur(10px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 40px 24px 56px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      padding: 28px 0 10px;
+    }
+    .brand-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .logo-mark {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--gold) 0%, #b89a72 35%, var(--purple) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      box-shadow: 0 8px 24px rgba(214,179,106,0.18), 0 0 0 1px rgba(255,255,255,0.08) inset;
+      flex-shrink: 0;
+    }
+    .wordmark {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 40px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      line-height: 1;
+      color: #f3eee4;
+      text-transform: uppercase;
+    }
+    .wordmark .cred {
+      background: linear-gradient(90deg, var(--gold-2) 0%, var(--gold) 40%, var(--purple-2) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: 10px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(214,179,106,0.35);
+      background: rgba(214,179,106,0.06);
+      color: var(--gold-2);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #8fd6a2;
+      box-shadow: 0 0 0 4px rgba(143,214,162,0.12);
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(143,214,162,0.12); }
+      50% { box-shadow: 0 0 0 7px rgba(143,214,162,0.06); }
+    }
+    .tagline {
+      margin: 6px 0 0;
+      font-size: 18px;
+      color: #cfcac0;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+    }
+    .tagline .score {
+      background: linear-gradient(90deg, var(--gold-2) 0%, #d9b97a 35%, var(--purple-2) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 600;
+    }
+
+    /* Search */
+    .search-section {
+      margin: 34px auto 0;
+      max-width: 720px;
+    }
+    .search-bar {
+      display: flex;
+      gap: 12px;
+      align-items: stretch;
+    }
+    .input-wrap {
+      position: relative;
+      flex: 1;
+    }
+    .input-icon {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #8a8781;
+      font-size: 18px;
+      pointer-events: none;
+      line-height: 1;
+    }
+    #cityInput {
+      width: 100%;
+      height: 54px;
+      padding: 0 20px 0 48px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #131318;
+      color: var(--text);
+      font-size: 16px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+    }
+    #cityInput::placeholder { color: #6f6d68; }
+    #cityInput:hover { border-color: #3a3a45; }
+    #cityInput:focus {
+      border-color: rgba(214,179,106,0.7);
+      box-shadow: 0 0 0 3px rgba(214,179,106,0.1);
+      background: #15151b;
+    }
+    #searchBtn {
+      height: 54px;
+      padding: 0 30px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #e6c97e 0%, #d2ad63 45%, #b99458 100%);
+      color: #1a160f;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition), filter var(--transition);
+      box-shadow: 0 6px 18px rgba(214,179,106,0.2);
+      white-space: nowrap;
+      min-width: 120px;
+    }
+    #searchBtn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(214,179,106,0.28);
+      filter: brightness(1.02);
+    }
+    #searchBtn:active { transform: translateY(0); }
+    #searchBtn:disabled {
+      opacity: 0.6;
+      cursor: default;
+      transform: none;
+    }
+
+    /* Chips */
+    .chips-section {
+      margin: 20px auto 0;
+      max-width: 860px;
+    }
+    .chips-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: #7e7c77;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .chips-label::after {
+      content: "";
+      height: 1px;
+      background: linear-gradient(90deg, #2a2a30, transparent);
+      flex: 1;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .chip {
+      appearance: none;
+      border: 1px solid #2e2e36;
+      background: #16161b;
+      color: #cfcac0;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-family: inherit;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .chip:hover {
+      border-color: #4a4558;
+      color: #f0ebe0;
+      background: #1c1c22;
+      transform: translateY(-1px);
+    }
+    .chip.active {
+      background: linear-gradient(135deg, rgba(214,179,106,0.22), rgba(123,106,168,0.22));
+      border-color: rgba(214,179,106,0.65);
+      color: #f3e6c2;
+      box-shadow: 0 0 0 1px rgba(214,179,106,0.15) inset;
+    }
+
+    /* Status */
+    .status-area {
+      max-width: 720px;
+      margin: 28px auto 0;
+      min-height: 0;
+    }
+    .status {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 18px 20px;
+      border-radius: 14px;
+      font-size: 15px;
+      color: #cfcac0;
+      background: #141419;
+      border: 1px solid #26262d;
+    }
+    .status.show { display: flex; }
+    .status.error {
+      display: flex;
+      color: #f0b0b0;
+      background: rgba(224,122,122,0.06);
+      border-color: rgba(224,122,122,0.25);
+    }
+    .spinner {
+      width: 22px;
+      height: 22px;
+      border: 2.5px solid rgba(214,179,106,0.18);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    /* Weather Card */
+    .card-wrap {
+      max-width: 720px;
+      margin: 28px auto 0;
+    }
+    .weather-card {
+      display: none;
+      position: relative;
+      background: linear-gradient(180deg, #1c1c23 0%, #15151a 100%);
+      border: 1px solid #33323a;
+      border-radius: 26px;
+      padding: 32px 32px 28px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.45), 0 1px 0 rgba(255,255,255,0.05) inset;
+      overflow: hidden;
+      animation: cardIn 0.45s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .weather-card.show { display: block; }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    /* decorative top accent */
+    .weather-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 28px; right: 28px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold) 20%, var(--purple-2) 50%, var(--gold) 80%, transparent);
+      opacity: 0.7;
+      border-radius: 2px;
+    }
+    /* decorative glow */
+    .weather-card::after {
+      content: "";
+      position: absolute;
+      top: -60px;
+      right: -40px;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle at center, rgba(214,179,106,0.13), transparent 70%);
+      pointer-events: none;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+    }
+    .card-location { min-width: 0; }
+    .city-name {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 38px;
+      font-weight: 700;
+      line-height: 1.1;
+      margin: 0;
+      color: #f6f2e9;
+      letter-spacing: 0.01em;
+      word-wrap: break-word;
+    }
+    .region-country {
+      margin-top: 8px;
+      font-size: 15px;
+      color: #b8b4ab;
+      font-weight: 400;
+    }
+    .local-time {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #8a8883;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .local-time .dot-sep {
+      width: 3px; height: 3px; background: #5e5c58; border-radius: 50%; display: inline-block;
+    }
+    .condition-visual {
+      text-align: center;
+      flex-shrink: 0;
+      padding-top: 4px;
+    }
+    .condition-icon {
+      width: 84px;
+      height: 84px;
+      display: block;
+      margin: 0 auto;
+      filter: drop-shadow(0 6px 14px rgba(0,0,0,0.35));
+    }
+    .condition-text {
+      margin-top: 6px;
+      font-size: 14px;
+      color: #d8d3c9;
+      font-weight: 500;
+    }
+
+    .temp-row {
+      margin-top: 26px;
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .temp-value {
+      font-size: 72px;
+      font-weight: 700;
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      color: #f7f3ea;
+    }
+    .temp-unit {
+      font-size: 34px;
+      font-weight: 500;
+      color: #c9a86a;
+      margin-left: 4px;
+      letter-spacing: 0;
+    }
+    .feels-like {
+      font-size: 16px;
+      color: #a8a5a0;
+      padding-bottom: 10px;
+      font-weight: 400;
+    }
+    .feels-like span { color: #d6d1c8; font-weight: 500; }
+
+    /* Mood pill */
+    .mood-pill {
+      margin-top: 26px;
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(214,179,106,0.1) 0%, rgba(123,106,168,0.1) 100%);
+      border: 1px solid rgba(214,179,106,0.22);
+      max-width: 100%;
+    }
+    .mood-emoji {
+      font-size: 28px;
+      line-height: 1;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+    .mood-body { min-width: 0; }
+    .mood-label {
+      font-size: 15px;
+      font-weight: 700;
+      color: #f0e6cf;
+      letter-spacing: 0.01em;
+      margin-bottom: 4px;
+    }
+    .mood-advice {
+      font-size: 14px;
+      color: #c4c0b8;
+      line-height: 1.5;
+    }
+
+    /* Stats */
+    .stats {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .stat-tile {
+      background: #1a1a20;
+      border: 1px solid #2a2a31;
+      border-radius: 16px;
+      padding: 18px 16px;
+      min-width: 0;
+    }
+    .stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #8a8883;
+      margin-bottom: 10px;
+      display: block;
+    }
+    .stat-value {
+      font-size: 26px;
+      font-weight: 700;
+      color: #f2eee6;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    .stat-unit {
+      font-size: 14px;
+      font-weight: 500;
+      color: #9a9791;
+      margin-left: 4px;
+    }
+
+    /* JSON Section */
+    .json-section {
+      max-width: 720px;
+      margin: 28px auto 0;
+      display: none;
+    }
+    .json-section.show { display: block; }
+    .json-card {
+      background: #131318;
+      border: 1px solid #27272e;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .json-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 22px 0;
+      flex-wrap: wrap;
+    }
+    .json-title-wrap {}
+    .json-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #d8d3c9;
+      margin: 0;
+    }
+    .json-subtitle {
+      margin: 5px 0 0;
+      font-size: 13px;
+      color: #7e7c77;
+    }
+    .json-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 0 22px;
+      margin-top: 18px;
+      border-bottom: 1px solid #26262d;
+    }
+    .json-tab {
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: #8a8883;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 14px;
+      cursor: pointer;
+      margin-bottom: -1px;
+      transition: all var(--transition);
+    }
+    .json-tab:hover { color: #d6d2ca; }
+    .json-tab.active {
+      color: var(--gold-2);
+      border-bottom-color: var(--gold);
+    }
+    .json-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      padding: 12px 22px 0;
+    }
+    .copy-btn {
+      appearance: none;
+      border: 1px solid #3a3a42;
+      background: #1b1b21;
+      color: #d6d2ca;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all var(--transition);
+      min-width: 84px;
+      justify-content: center;
+    }
+    .copy-btn:hover {
+      border-color: #5a5548;
+      background: #222228;
+      color: #f0ebe0;
+    }
+    .copy-btn.copied {
+      border-color: rgba(143,214,162,0.4);
+      color: #a8e0b8;
+      background: rgba(143,214,162,0.06);
+    }
+    .json-body {
+      padding: 14px 22px 22px;
+    }
+    .json-panel {
+      display: none;
+      margin: 0;
+      background: #0f0f13;
+      border: 1px solid #24242a;
+      border-radius: 14px;
+      padding: 18px;
+      max-height: 320px;
+      overflow: auto;
+      font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      color: #d2cdc2;
+      white-space: pre;
+      scrollbar-width: thin;
+      scrollbar-color: #3a3a42 #141418;
+    }
+    .json-panel.show { display: block; }
+    .json-panel::-webkit-scrollbar { width: 10px; height: 10px; }
+    .json-panel::-webkit-scrollbar-track { background: #141418; border-radius: 8px; }
+    .json-panel::-webkit-scrollbar-thumb { background: #3a3a42; border-radius: 8px; border: 2px solid #141418; }
+    .json-panel::-webkit-scrollbar-thumb:hover { background: #555560; }
+
+    /* Footer */
+    .footer {
+      margin-top: 40px;
+      padding: 24px 10px 0;
+      border-top: 1px solid #1f1f25;
+      text-align: center;
+      font-size: 13px;
+      color: #7a7873;
+    }
+    .footer a {
+      color: #bba06a;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(187,160,106,0.3);
+      transition: color var(--transition), border-color var(--transition);
+    }
+    .footer a:hover { color: #e6c97e; border-color: rgba(230,201,126,0.5); }
+    .footer .sep { margin: 0 10px; color: #3e3e44; }
+
+    /* Responsive */
+    @media (max-width: 700px) {
+      .page { padding: 28px 18px 44px; }
+      .wordmark { font-size: 32px; }
+      .logo-mark { width: 46px; height: 46px; font-size: 22px; }
+      .tagline { font-size: 16px; }
+      .search-bar { flex-direction: column; }
+      #searchBtn { width: 100%; }
+      .weather-card { padding: 26px 22px 22px; }
+      .city-name { font-size: 32px; }
+      .temp-value { font-size: 60px; }
+      .card-top { gap: 16px; }
+      .condition-icon { width: 72px; height: 72px; }
+      .stats { grid-template-columns: 1fr; gap: 10px; }
+      .stat-tile { padding: 16px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+      .stat-label { margin-bottom: 0; }
+      .json-header { padding: 18px 18px 0; }
+      .json-tabs { padding: 0 18px; }
+      .json-toolbar { padding: 12px 18px 0; }
+      .json-body { padding: 14px 18px 18px; }
+      .live-badge { margin-left: 4px; padding: 6px 10px; font-size: 10px; }
+    }
+    @media (max-width: 420px) {
+      .brand-row { flex-wrap: wrap; justify-content: center; gap: 10px; }
+      .wordmark { font-size: 28px; }
+      .live-badge { margin-left: 0; }
+      .card-top { flex-direction: column-reverse; align-items: flex-start; }
+      .condition-visual { text-align: left; display: flex; align-items: center; gap: 12px; }
+      .condition-icon { margin: 0; width: 64px; height: 64px; }
+      .temp-value { font-size: 54px; }
+      .mood-pill { padding: 14px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div class="brand-row">
+        <div class="logo-mark" aria-hidden="true">☁️</div>
+        <div class="wordmark">SKY<span class="cred">CRED</span></div>
+        <div class="live-badge"><span class="live-dot" aria-hidden="true"></span>Live Weather</div>
+      </div>
+      <p class="tagline">Check the sky’s <span class="score">credit score</span> before you step out.</p>
+    </header>
+
+    <section class="search-section" aria-label="Search city">
+      <div class="search-bar">
+        <div class="input-wrap">
+          <span class="input-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.65" y2="16.65"></line></svg>
+          </span>
+          <input id="cityInput" type="text" placeholder="Enter a city name..." autocomplete="off" spellcheck="false" />
+        </div>
+        <button id="searchBtn" type="button">Search</button>
+      </div>
+    </section>
+
+    <section class="chips-section" aria-label="Popular cities">
+      <div class="chips-label">Popular cities</div>
+      <div class="chips" id="chips">
+        <button class="chip" data-city="Mumbai" type="button">Mumbai</button>
+        <button class="chip" data-city="Delhi" type="button">Delhi</button>
+        <button class="chip" data-city="Bengaluru" type="button">Bengaluru</button>
+        <button class="chip" data-city="Hyderabad" type="button">Hyderabad</button>
+        <button class="chip" data-city="Chennai" type="button">Chennai</button>
+        <button class="chip" data-city="Kolkata" type="button">Kolkata</button>
+        <button class="chip" data-city="Pune" type="button">Pune</button>
+        <button class="chip" data-city="Ahmedabad" type="button">Ahmedabad</button>
+        <button class="chip" data-city="New York" type="button">New York</button>
+        <button class="chip" data-city="London" type="button">London</button>
+      </div>
+    </section>
+
+    <div class="status-area">
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="card-wrap">
+      <article class="weather-card" id="weatherCard" aria-label="Current weather">
+        <div class="card-top">
+          <div class="card-location">
+            <h1 class="city-name" id="cityName"></h1>
+            <div class="region-country" id="regionCountry"></div>
+            <div class="local-time">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.7" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg>
+              <span id="localTime"></span>
+            </div>
+          </div>
+          <div class="condition-visual">
+            <img id="conditionIcon" class="condition-icon" src="" alt="" width="84" height="84" />
+            <div class="condition-text" id="conditionText"></div>
+          </div>
+        </div>
+
+        <div class="temp-row">
+          <div class="temp-main">
+            <span class="temp-value" id="tempValue"></span><span class="temp-unit">°C</span>
+          </div>
+          <div class="feels-like">Feels like <span id="feelsLike"></span></div>
+        </div>
+
+        <div class="mood-pill" id="moodPill">
+          <div class="mood-emoji" id="moodEmoji"></div>
+          <div class="mood-body">
+            <div class="mood-label" id="moodLabel"></div>
+            <div class="mood-advice" id="moodAdvice"></div>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat-tile">
+            <span class="stat-label">Humidity</span>
+            <div class="stat-value"><span id="humidityValue"></span><span class="stat-unit">%</span></div>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Wind</span>
+            <div class="stat-value"><span id="windValue"></span><span class="stat-unit">kph</span></div>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">UV Index</span>
+            <div class="stat-value"><span id="uvValue"></span></div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <section class="json-section" id="jsonSection" aria-label="API response">
+      <div class="json-card">
+        <div class="json-header">
+          <div class="json-title-wrap">
+            <h2 class="json-title">API Response</h2>
+            <p class="json-subtitle">Raw data from WeatherAPI.com for the current lookup.</p>
+          </div>
+        </div>
+        <div class="json-tabs">
+          <button class="json-tab active" data-tab="formatted" type="button">Formatted JSON</button>
+          <button class="json-tab" data-tab="raw" type="button">Raw JSON</button>
+        </div>
+        <div class="json-toolbar">
+          <button class="copy-btn" id="copyBtn" type="button" title="Copy JSON">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            <span id="copyBtnText">Copy</span>
+          </button>
+        </div>
+        <div class="json-body">
+          <pre class="json-panel show" id="jsonFormatted"></pre>
+          <pre class="json-panel" id="jsonRaw"></pre>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Powered by <a href="https://www.weatherapi.com/" target="_blank" rel="noopener noreferrer">WeatherAPI.com</a></span>
+      <span class="sep">·</span>
+      <span>Not a real credit score, just vibes.</span>
+    </footer>
+  </div>
+  <script>
+    // ==========================================================
+    // LookUp Weather - client-side app
+    // Calls WeatherAPI.com current.json directly from the browser.
+    // API key is kept here for this static demo as specified.
+    // For production, proxy this through a serverless function.
+    // ==========================================================
+    const API_KEY = '4c85ae0efa804a32bc651758250203';
+    const API_BASE = 'https://api.weatherapi.com/v1/current.json';
+
+    // DOM refs
+    const cityInput = document.getElementById('cityInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const chipsContainer = document.getElementById('chips');
+    const statusEl = document.getElementById('status');
+    const weatherCard = document.getElementById('weatherCard');
+    const jsonSection = document.getElementById('jsonSection');
+
+    const cityNameEl = document.getElementById('cityName');
+    const regionCountryEl = document.getElementById('regionCountry');
+    const localTimeEl = document.getElementById('localTime');
+    const conditionIconEl = document.getElementById('conditionIcon');
+    const conditionTextEl = document.getElementById('conditionText');
+    const tempValueEl = document.getElementById('tempValue');
+    const feelsLikeEl = document.getElementById('feelsLike');
+
+    const moodEmojiEl = document.getElementById('moodEmoji');
+    const moodLabelEl = document.getElementById('moodLabel');
+    const moodAdviceEl = document.getElementById('moodAdvice');
+
+    const humidityValueEl = document.getElementById('humidityValue');
+    const windValueEl = document.getElementById('windValue');
+    const uvValueEl = document.getElementById('uvValue');
+
+    const jsonFormattedEl = document.getElementById('jsonFormatted');
+    const jsonRawEl = document.getElementById('jsonRaw');
+    const copyBtn = document.getElementById('copyBtn');
+    const copyBtnText = document.getElementById('copyBtnText');
+
+    let activeTab = 'formatted';
+    let latestData = null;
+
+    // --------------------------
+    // Mood rules (FR-12)
+    // Evaluated top-to-bottom, first match wins.
+    // Uses unrounded temp_c, humidity, wind_kph.
+    // --------------------------
+    function getMood(tempC, humidity, windKph) {
+      if (tempC >= 36) {
+        return { emoji: '🔥', label: 'Scorching Mode', advice: 'Blazing hot — hydrate and stay indoors.' };
+      }
+      if (tempC <= 8) {
+        return { emoji: '🥶', label: 'Freeze Frame', advice: 'Bone-chilling cold — bundle up tight.' };
+      }
+      if (tempC >= 20 && tempC <= 28 && humidity < 60 && windKph < 15) {
+        return { emoji: '😎', label: 'Blissful & Breezy', advice: 'Textbook perfect weather — go outside.' };
+      }
+      if (humidity >= 80) {
+        return { emoji: '💦', label: 'Sticky Situation', advice: 'Heavy, humid air — expect some sweat.' };
+      }
+      if (windKph >= 30) {
+        return { emoji: '🌪️', label: 'Wild & Windy', advice: 'Strong gusts — hold onto your hat.' };
+      }
+      if (tempC > 28) {
+        return { emoji: '☀️', label: 'Warm & Sunny', advice: 'Pleasant warmth, light layers work.' };
+      }
+      if (tempC < 20) {
+        return { emoji: '🧥', label: 'Cool & Crisp', advice: 'A light jacket will serve you well.' };
+      }
+      // 20-28°C but failed rule 3
+      return { emoji: '🙂', label: 'Mild Mood', advice: 'Nothing extreme — a balanced day ahead.' };
+    }
+
+    // --------------------------
+    // UI helpers
+    // --------------------------
+    function showLoading(city) {
+      statusEl.className = 'status show';
+      statusEl.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Fetching weather for ' + escapeHtml(city) + '…</span>';
+      weatherCard.classList.remove('show');
+      jsonSection.classList.remove('show');
+    }
+
+    function showError(message) {
+      statusEl.className = 'status error';
+      statusEl.textContent = message;
+      weatherCard.classList.remove('show');
+      jsonSection.classList.remove('show');
+    }
+
+    function hideStatus() {
+      statusEl.className = 'status';
+      statusEl.innerHTML = '';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function setActiveChip(city) {
+      const chips = chipsContainer.querySelectorAll('.chip');
+      const normalized = city.trim().toLowerCase();
+      chips.forEach(chip => {
+        const chipCity = (chip.dataset.city || '').trim().toLowerCase();
+        chip.classList.toggle('active', chipCity === normalized);
+      });
+    }
+
+    function clearActiveChip() {
+      chipsContainer.querySelectorAll('.chip').forEach(chip => chip.classList.remove('active'));
+    }
+
+    function normalizeIconUrl(icon) {
+      if (!icon) return '';
+      // WeatherAPI returns "//cdn.weatherapi.com/..." 
+      if (icon.startsWith('//')) return 'https:' + icon;
+      return icon;
+    }
+
+    // --------------------------
+    // Render
+    // --------------------------
+    function renderWeather(data) {
+      const loc = data.location || {};
+      const cur = data.current || {};
+      const cond = cur.condition || {};
+
+      // Location
+      cityNameEl.textContent = loc.name || 'Unknown';
+      const parts = [loc.region, loc.country].filter(p => p && String(p).trim().length > 0);
+      regionCountryEl.textContent = parts.join(', ');
+      localTimeEl.textContent = 'Local time: ' + (loc.localtime || '—');
+
+      // Condition
+      conditionIconEl.src = normalizeIconUrl(cond.icon);
+      conditionIconEl.alt = cond.text ? cond.text + ' icon' : 'Weather icon';
+      conditionTextEl.textContent = cond.text || '';
+
+      // Temperature
+      const tempC = typeof cur.temp_c === 'number' ? cur.temp_c : parseFloat(cur.temp_c);
+      const feelsC = typeof cur.feelslike_c === 'number' ? cur.feelslike_c : parseFloat(cur.feelslike_c);
+      tempValueEl.textContent = Number.isFinite(tempC) ? Math.round(tempC) : '--';
+      feelsLikeEl.textContent = (Number.isFinite(feelsC) ? Math.round(feelsC) : '--') + '°C';
+
+      // Mood (uses unrounded values)
+      const humidity = Number(cur.humidity);
+      const windKph = Number(cur.wind_kph);
+      const mood = getMood(
+        Number.isFinite(tempC) ? tempC : 0,
+        Number.isFinite(humidity) ? humidity : 0,
+        Number.isFinite(windKph) ? windKph : 0
+      );
+      moodEmojiEl.textContent = mood.emoji;
+      moodLabelEl.textContent = mood.label;
+      moodAdviceEl.textContent = mood.advice;
+
+      // Stats
+      humidityValueEl.textContent = (cur.humidity !== undefined && cur.humidity !== null) ? cur.humidity : '--';
+      windValueEl.textContent = (cur.wind_kph !== undefined && cur.wind_kph !== null) ? cur.wind_kph : '--';
+      uvValueEl.textContent = (cur.uv !== undefined && cur.uv !== null) ? cur.uv : '--';
+
+      // JSON
+      latestData = data;
+      jsonFormattedEl.textContent = JSON.stringify(data, null, 2);
+      jsonRawEl.textContent = JSON.stringify(data);
+
+      // Show
+      hideStatus();
+      weatherCard.classList.add('show');
+      jsonSection.classList.add('show');
+    }
+    // --------------------------
+    // Fetch
+    // --------------------------
+    async function fetchWeather(city) {
+      const q = String(city || '').trim();
+      if (!q) return; // FR-5: empty query does nothing
+
+      showLoading(q);
+
+      const url = API_BASE + '?key=' + encodeURIComponent(API_KEY) + '&q=' + encodeURIComponent(q);
+
+      try {
+        const res = await fetch(url, { method: 'GET' });
+        let data;
+        try {
+          data = await res.json();
+        } catch (parseErr) {
+          // Non-JSON response (e.g. CDN error page)
+          showError('Network error — could not reach the weather service.');
+          return;
+        }
+
+        // WeatherAPI can return 200 with an error object, or an HTTP error with { error: { message } }
+        if (!res.ok || (data && data.error)) {
+          const msg = (data && data.error && data.error.message)
+            ? data.error.message
+            : 'Could not fetch weather for "' + q + '".';
+          showError(msg);
+          return;
+        }
+
+        renderWeather(data);
+      } catch (err) {
+        // Network error (offline, CORS, DNS, etc.)
+        showError('Network error — could not reach the weather service.');
+      }
+    }
+
+    // --------------------------
+    // Events
+    // --------------------------
+    function handleSearch() {
+      const value = cityInput.value.trim();
+      if (!value) return; // FR-5
+      clearActiveChip();   // FR-6
+      fetchWeather(value);
+    }
+
+    searchBtn.addEventListener('click', handleSearch);
+
+    cityInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleSearch();
+      }
+    });
+
+    // Chips
+    chipsContainer.addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip');
+      if (!btn) return;
+      const city = btn.dataset.city || btn.textContent.trim();
+      cityInput.value = city;      // FR-8: fill input
+      setActiveChip(city);         // FR-8: mark active
+      fetchWeather(city);          // FR-8: fetch
+    });
+
+    // JSON tabs
+    document.querySelectorAll('.json-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.tab;
+        activeTab = target;
+        document.querySelectorAll('.json-tab').forEach(t => t.classList.toggle('active', t === tab));
+        jsonFormattedEl.classList.toggle('show', target === 'formatted');
+        jsonRawEl.classList.toggle('show', target === 'raw');
+      });
+    });
+
+    // Copy
+    copyBtn.addEventListener('click', async () => {
+      const text = activeTab === 'raw'
+        ? jsonRawEl.textContent
+        : jsonFormattedEl.textContent;
+      if (!text) return;
+
+      try {
+        await navigator.clipboard.writeText(text);
+        showCopied();
+      } catch (err) {
+        // Fallback for older browsers / non-secure contexts
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showCopied();
+        } catch (e) {
+          // silently fail
+        }
+        document.body.removeChild(ta);
+      }
+    });
+
+    function showCopied() {
+      copyBtn.classList.add('copied');
+      copyBtnText.textContent = 'Copied!';
+      setTimeout(() => {
+        copyBtn.classList.remove('copied');
+        copyBtnText.textContent = 'Copy';
+      }, 1200);
+    }
+
+    // --------------------------
+    // Default load (FR-9)
+    // --------------------------
+    (function init() {
+      const defaultCity = 'Mumbai';
+      cityInput.value = defaultCity;
+      setActiveChip(defaultCity);
+      fetchWeather(defaultCity);
+    })();
+  </script>
+</body>
+</html>

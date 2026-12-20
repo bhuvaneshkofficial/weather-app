@@ -118,7 +118,7 @@ async function createServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`LookUp · Weather server listening on http://localhost:${PORT}`);
+    console.log(`lookup server listening on http://localhost:${PORT}`);
   });
 }
 

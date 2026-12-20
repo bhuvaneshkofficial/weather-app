@@ -2,112 +2,98 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --color-obsidian: #08080c;
-  --color-obsidian-card: #111117;
-  --color-obsidian-elevated: #171720;
-  --color-gold-300: #f3d77f;
-  --color-gold-400: #e5be57;
-  --color-gold-500: #d4af37;
-  --color-gold-600: #b08b22;
-  --color-amethyst-400: #a78bfa;
-  --color-amethyst-500: #8b5cf6;
-  --color-amethyst-600: #6d28d9;
+  --color-sky-canvas: #f2f6fc;
+  --color-sky-tint: #eaf2fd;
+  --color-sky-border: #d5e3f5;
+  --color-sky-ink: #0f1f38;
+  --color-sky-muted: #556b89;
+  --color-azure-500: #2563eb;
+  --color-azure-600: #1d4ed8;
+  --color-azure-400: #3b82f6;
 }
 
 @layer base {
   html {
-    background-color: #08080c;
-    color: #f5f5f7;
+    background-color: #f2f6fc;
+    color: #0f1f38;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
   }
 
   body {
     min-height: 100vh;
-    background-color: #08080c;
+    background-color: #f2f6fc;
     background-image:
-      radial-gradient(ellipse 72% 42% at 50% -6%, rgba(212, 175, 55, 0.14), transparent 72%),
-      radial-gradient(ellipse 56% 36% at 80% 4%, rgba(139, 92, 246, 0.11), transparent 70%),
-      radial-gradient(ellipse 46% 32% at 18% 12%, rgba(212, 175, 55, 0.06), transparent 68%);
+      radial-gradient(ellipse 75% 48% at 15% 0%, rgba(186, 220, 255, 0.58), transparent 68%),
+      radial-gradient(ellipse 68% 44% at 88% 4%, rgba(147, 197, 253, 0.42), transparent 65%),
+      radial-gradient(ellipse 55% 40% at 50% 100%, rgba(219, 234, 254, 0.52), transparent 70%);
     background-attachment: fixed;
     overflow-x: hidden;
   }
 }
 
-@keyframes cardEnter {
+@keyframes panelEnter {
   0% {
     opacity: 0;
-    transform: translateY(14px) scale(0.988);
+    transform: translateY(10px);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
-@keyframes spinSlow {
+@keyframes spinAzure {
   to {
     transform: rotate(360deg);
   }
 }
 
-.animate-card-enter {
-  animation: cardEnter 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.animate-panel-enter {
+  animation: panelEnter 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.animate-gold-spin {
-  animation: spinSlow 0.78s linear infinite;
+.animate-azure-spin {
+  animation: spinAzure 0.72s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-card-enter {
+  .animate-panel-enter {
     animation: none;
     opacity: 1;
     transform: none;
   }
-  .animate-gold-spin {
-    animation-duration: 2.2s;
+  .animate-azure-spin {
+    animation-duration: 2s;
   }
 }
 
-/* Crisp dark scrollbar for JSON viewer */
+/* Crisp light-blue scrollbar for JSON viewer */
 .json-scroll::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 .json-scroll::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.02);
+  background: #edf3fb;
   border-radius: 999px;
 }
 .json-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
+  background: #bfd3ee;
   border-radius: 999px;
 }
 .json-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(212, 175, 55, 0.38);
+  background: #8cb3e6;
 }
 
-.gold-purple-text {
-  background: linear-gradient(100deg, #f3d77f 0%, #d4af37 38%, #a78bfa 100%);
+.azure-gradient-text {
+  background: linear-gradient(110deg, #1d4ed8 0%, #2563eb 50%, #0284c7 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-}
-
-.gold-purple-tile {
-  background: linear-gradient(135deg, #e5be57 0%, #c084fc 58%, #7c3aed 100%);
-}
-
-.gold-button {
-  background: linear-gradient(135deg, #f3d77f 0%, #d4af37 55%, #b89128 100%);
-}
-
-.gold-button:hover:not(:disabled) {
-  background: linear-gradient(135deg, #f8e3a1 0%, #e1bc47 55%, #c59c30 100%);
 }
 
 .text-balance {

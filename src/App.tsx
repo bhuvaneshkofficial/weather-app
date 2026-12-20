@@ -132,19 +132,22 @@ export default function App() {
 
   return (
     <div className="min-h-screen w-full flex flex-col">
-      <div className="w-full max-w-[920px] mx-auto px-5 sm:px-8 flex-1 flex flex-col">
+      <div className="w-full max-w-[1140px] mx-auto px-5 sm:px-8 flex-1 flex flex-col">
         <Header />
 
-        <main className="flex-1 flex flex-col py-10 sm:py-14 space-y-8 sm:space-y-10">
-          {/* Tagline / Hero Lead */}
-          <section className="text-center sm:text-left space-y-2.5 max-w-2xl">
-            <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-[-0.03em] leading-[1.15] text-[#FAFAFC] text-balance">
-              Check the sky’s{' '}
-              <span className="gold-purple-text">credit score</span> before you step out.
+        <main className="flex-1 flex flex-col pt-4 pb-12 sm:pt-6 sm:pb-16 space-y-7 sm:space-y-9">
+          {/* Hero Intro */}
+          <section className="max-w-2xl space-y-2">
+            <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-[-0.035em] leading-[1.12] text-[#0B1B33] text-balance">
+              Weather right now,{' '}
+              <span className="azure-gradient-text">clear at a glance.</span>
             </h1>
+            <p className="text-[15px] sm:text-base text-[#52698A]">
+              Search any city or pick one below for instant conditions and the live API payload.
+            </p>
           </section>
 
-          {/* Search Input & 10 Popular City Chips */}
+          {/* Search & Popular City Chips */}
           <SearchControls
             query={query}
             activeCity={activeCity}
@@ -154,21 +157,21 @@ export default function App() {
             onSelectCity={handleSelectCity}
           />
 
-          {/* Status / Card / JSON Area */}
-          <div className="w-full space-y-6">
+          {/* Status / Modern 2-Column Split */}
+          <div className="w-full">
             {status === 'loading' && (
               <div
                 role="status"
                 aria-live="polite"
-                className="flex flex-col items-center justify-center gap-4 py-16 px-6 rounded-[28px] border border-white/[0.07] bg-[#0F0F15]/75"
+                className="flex flex-col items-center justify-center gap-3.5 py-20 px-6 rounded-[28px] border border-[#D4E2F4] bg-white/80 backdrop-blur-sm shadow-[0_18px_48px_-24px_rgba(30,64,175,0.16)]"
               >
                 <div
-                  className="w-9 h-9 rounded-full border-2 border-[#D4AF37]/20 border-t-[#E5BE57] animate-gold-spin"
+                  className="w-9 h-9 rounded-full border-[2.5px] border-[#DBEAFE] border-t-[#2563EB] animate-azure-spin"
                   aria-hidden="true"
                 />
-                <p className="text-sm sm:text-[15px] text-[#C4C4CE]">
+                <p className="text-sm sm:text-[15px] text-[#4B6384]">
                   Fetching weather for{' '}
-                  <span className="font-semibold text-[#F5DC8E]">{loadingCity}</span>…
+                  <span className="font-semibold text-[#1D4ED8]">{loadingCity}</span>…
                 </p>
               </div>
             )}
@@ -176,35 +179,44 @@ export default function App() {
             {status === 'error' && (
               <div
                 role="alert"
-                className="py-6 px-6 rounded-2xl border border-[#EF4444]/25 bg-[#EF4444]/[0.07] text-center"
+                className="py-6 px-6 rounded-2xl border border-[#FECACA] bg-[#FEF2F2] text-center"
               >
-                <p className="text-sm sm:text-[15px] font-medium text-[#FCA5A5]">
+                <p className="text-sm sm:text-[15px] font-medium text-[#B91C1C]">
                   {errorMessage}
                 </p>
               </div>
             )}
 
             {status === 'success' && weatherData && (
-              <>
-                <WeatherCard key={`${weatherData.location.name}-${weatherData.location.localtime}`} data={weatherData} />
-                <JsonInspector data={weatherData} />
-              </>
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div className="lg:col-span-7">
+                  <WeatherCard
+                    key={`${weatherData.location.name}-${weatherData.location.localtime}`}
+                    data={weatherData}
+                  />
+                </div>
+                <div className="lg:col-span-5">
+                  <JsonInspector data={weatherData} />
+                </div>
+              </div>
             )}
           </div>
         </main>
 
-        <footer className="py-8 border-t border-white/[0.06] text-center">
-          <p className="text-xs sm:text-[13px] text-[#8A8A96]">
+        <footer className="py-7 border-t border-[#DAE6F5] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-[13px] text-[#5B7292]">
+          <p className="font-[family-name:var(--font-display)] font-semibold text-[#2E486B]">
+            lookup
+          </p>
+          <p>
             Powered by{' '}
             <a
               href="https://www.weatherapi.com/"
               target="_blank"
               rel="noreferrer noopener"
-              className="text-[#C8C8D4] hover:text-[#F3D77F] underline underline-offset-4 decoration-white/20 hover:decoration-[#D4AF37]/60 transition-colors"
+              className="text-[#1D4ED8] hover:text-[#1E40AF] underline underline-offset-4 decoration-[#BFDBFE] hover:decoration-[#2563EB] transition-colors"
             >
               WeatherAPI.com
-            </a>{' '}
-            · Not a real credit score, just vibes.
+            </a>
           </p>
         </footer>
       </div>

@@ -25,14 +25,14 @@ export function SearchControls({
   }
 
   return (
-    <section aria-label="City search" className="w-full space-y-5">
+    <section aria-label="City search" className="w-full space-y-4">
       <form
         onSubmit={handleFormSubmit}
-        className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
+        className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 p-2 rounded-[20px] bg-white/95 backdrop-blur-sm border border-[#D4E2F4] shadow-[0_14px_36px_-18px_rgba(30,64,175,0.22)]"
       >
         <div className="relative flex-1">
           <Search
-            className="w-4 h-4 text-[#8E8E99] pointer-events-none absolute left-4 top-1/2 -translate-y-1/2"
+            className="w-4 h-4 text-[#6B84A6] pointer-events-none absolute left-4 top-1/2 -translate-y-1/2"
             aria-hidden="true"
           />
           <input
@@ -42,14 +42,14 @@ export function SearchControls({
             placeholder="Enter a city name..."
             autoComplete="off"
             aria-label="City name"
-            className="w-full h-12 sm:h-13 pl-11 pr-4 rounded-2xl bg-[#111117]/95 text-[#F5F5F7] placeholder:text-[#6E6E78] border border-white/[0.1] focus:border-[#D4AF37]/70 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/20 transition-all duration-150 text-[15px]"
+            className="w-full h-11 sm:h-12 pl-11 pr-4 rounded-xl bg-transparent text-[#0F1F38] placeholder:text-[#7D94B2] focus:outline-none text-[15px]"
           />
         </div>
 
         <button
           type="submit"
           disabled={isLoading}
-          className="gold-button h-12 sm:h-13 px-7 rounded-2xl text-[#0A0A0E] font-[family-name:var(--font-display)] font-bold text-sm tracking-wide cursor-pointer transition-all duration-150 active:scale-[0.985] disabled:opacity-55 disabled:cursor-not-allowed whitespace-nowrap shrink-0 shadow-[0_8px_24px_rgba(212,175,55,0.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3D77F]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#08080C]"
+          className="h-11 sm:h-12 px-7 rounded-[14px] bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-[0.985] text-white font-[family-name:var(--font-display)] font-semibold text-sm tracking-[-0.01em] cursor-pointer transition-all duration-150 disabled:opacity-55 disabled:cursor-not-allowed whitespace-nowrap shrink-0 shadow-[0_8px_18px_-6px_rgba(37,99,235,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/45 focus-visible:ring-offset-2"
         >
           Search
         </button>
@@ -58,7 +58,7 @@ export function SearchControls({
       <div
         role="group"
         aria-label="Popular cities"
-        className="flex flex-wrap items-center justify-center sm:justify-start gap-2"
+        className="flex flex-wrap items-center gap-2"
       >
         {POPULAR_CITIES.map((city) => {
           const isActive = activeCity === city;
@@ -68,10 +68,10 @@ export function SearchControls({
               type="button"
               onClick={() => onSelectCity(city)}
               aria-pressed={isActive}
-              className={`h-9 px-3.5 rounded-xl text-[13px] font-medium whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/50 ${
+              className={`h-9 px-3.5 rounded-full text-[13px] font-medium whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 ${
                 isActive
-                  ? 'bg-[#D4AF37]/[0.14] text-[#F5DC8E] border border-[#D4AF37]/60 shadow-[0_0_20px_rgba(212,175,55,0.12)]'
-                  : 'bg-[#121218]/90 text-[#B4B4BE] border border-white/[0.08] hover:border-white/[0.2] hover:text-[#F5F5F7] hover:bg-[#191922]'
+                  ? 'bg-[#2563EB] text-white border border-[#2563EB] shadow-[0_6px_14px_-4px_rgba(37,99,235,0.45)]'
+                  : 'bg-white/80 text-[#354E70] border border-[#D4E2F4] hover:border-[#93B8EA] hover:bg-white hover:text-[#0F2A54]'
               }`}
             >
               {city}

@@ -1,0 +1,6 @@
+{
+  "name": "LookUp · Weather",
+  "description": "Check the sky's credit score before you step out. Instant dark-card current weather lookup powered by WeatherAPI.com.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
